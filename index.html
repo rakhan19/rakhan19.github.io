@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rizwan Khan route</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:dark;--bg:#0a0a0b;--ink:#e8e4dc;--mute:#8b8f97;--line:#232529;--panel:#111214;--acc:#ff6a4d;--exp:#5f82ad}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+.mono{font-family:'Geist Mono',ui-monospace,monospace}
+header.top{padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:10px}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.nm{font-weight:500}
+.nav{display:flex;gap:18px;font-size:15px;color:var(--mute)}
+.nav a{text-decoration:none}.nav a:hover{color:var(--ink)}
+.hero{padding-top:clamp(26px,4vw,48px);padding-bottom:18px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:16px 40px;align-items:end}
+h1{font-size:clamp(38px,5vw,56px);font-weight:500;letter-spacing:-.025em;line-height:1.04}
+.role{font-size:clamp(18px,1.8vw,21px);color:var(--ink);margin-top:10px}
+.role span{color:var(--mute)}
+.lede{color:var(--mute);font-size:16px;max-width:46ch}
+.lede b{color:var(--ink);font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.play{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:500 15px Geist,sans-serif;cursor:pointer}
+.play:focus-visible,.seg button:focus-visible,.ghost:focus-visible,.alg:focus-visible,#route button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+.seg button{font:400 13px 'Geist Mono',monospace;min-height:32px;padding:0 11px;border:0;border-radius:6px;background:none;color:var(--mute);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:#24262b;color:var(--ink)}
+.ghost{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--mute);font:400 14px Geist,sans-serif;cursor:pointer}
+.ghost:hover{color:var(--ink);border-color:#3a3d43}
+.status{margin-left:auto;font:400 13px 'Geist Mono',monospace;color:var(--mute);white-space:nowrap}
+.status b{color:var(--ink);font-weight:500}
+.status .bad{color:var(--acc)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:start}
+.fig{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0c0d0f;touch-action:none;cursor:crosshair}
+.fig canvas{display:block;width:100%}
+.hint{position:absolute;right:10px;top:4px;font:400 12.5px 'Geist Mono',monospace;color:var(--mute);background:rgba(12,13,15,.85);padding:3px 8px;border-radius:6px;pointer-events:none}
+.cap{position:absolute;z-index:2;max-width:260px;padding:8px 11px;background:rgba(17,18,20,.95);border:1px solid #2e3036;border-left:2px solid var(--acc);border-radius:7px;font-size:14px;line-height:1.4;color:var(--ink);pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.cap.show{opacity:1}
+.cap b{display:block;font:500 12px 'Geist Mono',monospace;color:var(--acc);margin-bottom:2px}
+@media(max-width:640px){.cap{max-width:210px;font-size:13.5px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13.5px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.lg-path{background:var(--acc)}.lg-exp{background:rgba(95,130,173,.45)}.lg-wall{background:#2c2e34}.lg-rough{background:repeating-linear-gradient(45deg,#1b1c20 0 2px,#34373d 2px 3px)}.lg-plan{background:none;border-top:2px dashed #8b8f97;height:0!important;width:16px!important;vertical-align:3px!important}
+aside.side{position:sticky;top:16px}
+.side h2{font:400 13px 'Geist Mono',monospace;color:var(--mute);margin-bottom:8px}
+#route{list-style:none;max-height:var(--h,520px);overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-behavior:smooth}
+#route li{border-bottom:1px solid var(--line)}
+#route li:last-child{border-bottom:0}
+#route{counter-reset:cp}
+#route li{counter-increment:cp}
+#route button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:13px 16px 13px 50px;position:relative;cursor:pointer}
+#route button::before{content:counter(cp);position:absolute;left:14px;top:14px;width:24px;height:24px;border-radius:50%;border:1.5px solid #4a4d54;background:var(--panel);display:grid;place-items:center;font:600 11.5px 'Geist Mono',monospace;color:var(--mute)}
+#route li.done button::before{background:var(--acc);border-color:var(--acc);color:#160805}
+#route li.on button{background:#16171a}
+#route li.on button::before{box-shadow:0 0 0 4px rgba(255,106,77,.22)}
+#route .yr{font:400 12.5px 'Geist Mono',monospace;color:var(--mute)}
+#route h3{font-size:16px;font-weight:500;line-height:1.3;margin:2px 0 4px}
+#route p{font-size:14.5px;line-height:1.5;color:#b9b5ad}
+#route li:not(.on) p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#route .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#route .tags span{font:400 12px 'Geist Mono',monospace;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+#route a{color:var(--ink);text-underline-offset:3px;text-decoration-color:var(--acc)}
+.race{margin-top:40px}
+.rhead{display:flex;justify-content:space-between;align-items:end;gap:16px 32px;flex-wrap:wrap;margin-bottom:16px}
+.race h2{font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2;margin-bottom:6px}
+.race .sub{color:var(--mute);font-size:15px;max-width:70ch}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rp{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 10px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.rp:hover{border-color:#3a3d43}
+.rp[aria-pressed=true]{border-color:#5a5d64}
+.rp:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rp canvas{display:block;width:100%;border-radius:6px}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:2px 2px 8px}
+.rn{font:500 14px 'Geist Mono',monospace}
+.rn i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.rk{font:400 12.5px 'Geist Mono',monospace;color:var(--acc)}
+.rf{display:block;padding:8px 2px 0;font:400 13px 'Geist Mono',monospace;color:var(--mute)}
+.rf b{color:var(--ink);font-weight:500}
+.rf .ok{color:#8fd0bc}.rf .worse{color:#e2c88a}
+.race .how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:20px}
+@media(max-width:700px){.race .how{grid-template-columns:minmax(0,1fr)}.rgrid{gap:10px}.rkx{display:none}.rf{font-size:12px}.rp{padding:8px 8px 10px}}
+.cmp h2,.sec h2{font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2;margin-bottom:6px}
+.cmp .sub{color:var(--mute);font-size:15px;margin-bottom:14px;max-width:62ch}
+.algs{display:grid;gap:6px}
+.alg{display:grid;grid-template-columns:150px minmax(0,1fr) max-content;align-items:center;gap:14px;width:100%;background:none;border:0;padding:8px 10px;border-radius:8px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.alg:hover{background:#141518}
+.alg[aria-pressed=true]{background:#17181b}
+.alg .an{font:500 14px 'Geist Mono',monospace}
+.alg .bar{height:10px;background:#18191c;border-radius:5px;overflow:hidden}
+.alg .bar i{display:block;height:100%;background:rgba(95,130,173,.6);border-radius:5px;transition:width .5s}
+.alg[aria-pressed=true] .bar i{background:var(--exp)}
+.alg .av{font:400 13px 'Geist Mono',monospace;color:var(--mute);white-space:nowrap}
+.alg .av b{color:var(--ink);font-weight:500}
+.alg .av .worse{color:#e2c88a}
+.how{font-size:15px;color:#b9b5ad}
+.how p+p{margin-top:10px}
+.how code{font:400 13.5px 'Geist Mono',monospace;color:var(--ink)}
+.sec{padding-top:56px}
+.sec .wrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px 40px}
+.sec h2{font-size:15px;font-family:'Geist Mono',monospace;font-weight:400;color:var(--mute);padding-top:4px}
+.pj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--panel)}
+.card h3{font-size:18px;font-weight:500}
+.card .pl{font:400 12.5px 'Geist Mono',monospace;color:var(--acc);margin:2px 0 8px}
+.card p{color:#b9b5ad;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips span{font:400 12.5px 'Geist Mono',monospace;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.sk{display:grid;gap:10px}
+.sk div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:baseline}
+.sk b{font:400 13px 'Geist Mono',monospace;color:var(--mute);font-weight:400}
+.sk span{font-size:15.5px}
+.ld{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;list-style:none;font-size:16px}
+.ld li small{display:block;color:var(--mute);font-size:14px}
+.press{display:grid;gap:10px}
+.press a{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:16px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line);text-decoration:none}
+.press a:hover .pt{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.press .pt{font-size:16.5px}
+.press .pd{font:400 13px 'Geist Mono',monospace;color:var(--mute);white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;text-decoration:none;font-weight:500}
+.links a:hover{border-color:#3c3f45}
+footer{padding-top:56px;padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+footer .wrap{border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:1020px){.stage,.cmp{grid-template-columns:minmax(0,1fr)}aside.side{position:static}#route{max-height:none}.hero .wrap{grid-template-columns:minmax(0,1fr)}.status{margin-left:0;width:100%}}
+@media(max-width:1020px){#route li:not(.on) p{display:block;-webkit-line-clamp:unset;overflow:visible}}
+@media(max-width:640px){.hint{top:auto;bottom:6px;right:34px}}
+@media(max-width:860px){.pj{grid-template-columns:minmax(0,1fr)}.sec .wrap{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:560px){.nav{gap:14px;font-size:14px}.alg{grid-template-columns:96px minmax(0,1fr);row-gap:4px}.alg .av{grid-column:1/-1}.ld{grid-template-columns:minmax(0,1fr)}.sk div{grid-template-columns:minmax(0,1fr);gap:2px}.status{white-space:normal}.press a{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(prefers-reduced-motion:reduce){#route{scroll-behavior:auto}.alg .bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap"><span class="nm">Rizwan Khan</span><nav class="nav"><a href="#projects">Projects</a><a href="#press">Press</a><a href="#contact">Contact</a></nav></div></header>
+
+<section class="hero band"><div class="wrap">
+  <div><h1>Rizwan Khan</h1><p class="role">Software Developer <span>at Alabama Power</span></p></div>
+  <p class="lede">I went from pre-med to computer science. Here is that route, found by a search algorithm, with time running left to right. <b>Draw walls to block it and watch it find another way.</b></p>
+</div></section>
+
+<main class="band"><div class="wrap">
+  <div class="ctl">
+    <button type="button" class="play" id="play">Replay search</button>
+    <div class="seg" role="group" aria-label="Search algorithm"><button type="button" data-a="astar">A*</button><button type="button" data-a="dijkstra">Dijkstra</button><button type="button" data-a="greedy">Greedy</button><button type="button" data-a="bfs">BFS</button></div>
+    <div class="seg" role="group" aria-label="Speed"><button type="button" data-sp="1">1×</button><button type="button" data-sp="4">4×</button></div>
+    <button type="button" class="ghost" id="clear">Clear my walls</button>
+    <button type="button" class="ghost" id="maze">New maze</button>
+    <p class="status" id="status" aria-live="polite"></p>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="fig" id="fig"><canvas id="cv" aria-label="A grid where a search algorithm finds a route through Rizwan's career checkpoints. Drag on it to add or remove walls."></canvas><span class="hint" id="hint">drag to draw walls</span><div class="cap" id="cap" aria-live="polite" hidden></div></div>
+      <div class="legend"><span><i class="lg-path"></i>route</span><span><i class="lg-exp"></i>explored</span><span><i class="lg-wall"></i>wall</span><span><i class="lg-wall" style="background:#6b4036"></i>your walls</span><span><i class="lg-rough"></i>harder ground, costs 4</span><span><i class="lg-wall" style="background:#3d3631;outline:1px solid #5a4c3e"></i>obstacles from my story</span><span><i class="lg-plan"></i>the planned route to medical school</span></div>
+    </div>
+    <aside class="side"><h2>the route, checkpoint by checkpoint</h2><ol id="route"></ol></aside>
+  </div>
+
+  <section class="race">
+    <div class="rhead"><div><h2>Race: four searches, one maze</h2><p class="sub">Every search gets the same amount of work per frame and must reach all eleven checkpoints in order. Fastest to finish is not always the cheapest route. Click a search to show it on the map.</p></div><button type="button" class="play" id="race">Start race</button></div>
+    <div class="rgrid" id="rgrid"></div>
+    <div class="how">
+      <p>Written from scratch, no libraries: a 4-connected weighted grid, a binary heap and a seeded maze generator. A* uses Manhattan distance, so it is exact and explores far less than Dijkstra. Greedy best-first rushes at each goal and can pay for it in cost. BFS ignores the cost of rough ground entirely.</p>
+      <p>After the search, a traveller walks the route using D* Lite, the incremental planner used in robotics. Block it mid-walk and it repairs only the part of its plan your wall affected, then reports how much work that saved over searching again.</p>
+    </div>
+  </section>
+</div></main>
+
+<section class="sec band" id="projects"><div class="wrap"><h2>projects</h2>
+  <div class="pj">
+    <article class="card"><h3>TripPlanner</h3><p class="pl">web</p><p>Plan trips together on a live map.</p><div class="chips"><span>Flask</span><span>JavaScript</span><span>MongoDB</span><span>Google Maps API</span></div></article>
+    <article class="card"><h3>CurrencyExchanger</h3><p class="pl">android</p><p>Convert currencies at live rates.</p><div class="chips"><span>Kotlin</span><span>Jetpack Compose</span><span>Retrofit</span><span>REST</span></div></article>
+    <article class="card"><h3>PrayerWay</h3><p class="pl">ios</p><p>Find mosques and prayer times nearby.</p><div class="chips"><span>Swift</span><span>CoreLocation</span><span>Scraping</span></div></article>
+  </div>
+</div></section>
+
+<section class="sec band"><div class="wrap"><h2>skills</h2>
+  <div class="sk">
+    <div><b>languages</b><span>Python, Java, JavaScript, C, Swift, Kotlin, SQL</span></div>
+    <div><b>web</b><span>HTML/CSS, Flask, React, MongoDB, REST APIs, Google Maps API, scraping</span></div>
+    <div><b>mobile</b><span>iOS, Android, Jetpack Compose, CoreLocation, Retrofit</span></div>
+    <div><b>ml and data</b><span>PyTorch, Pandas, data science, feature engineering</span></div>
+    <div><b>tools</b><span>Git, Docker, PostgreSQL, VS Code, Visual Studio, Eclipse, DataGrip</span></div>
+  </div>
+</div></section>
+
+<section class="sec band"><div class="wrap"><h2>leadership</h2>
+  <ul class="ld">
+    <li>ACM Vice President<small>speakers, executive meetings, liaison to the CS department</small></li>
+    <li>UAB Ambassadors President</li>
+    <li>USGA Senator and Director of Funding</li>
+    <li>Resident Assistant</li>
+  </ul>
+</div></section>
+
+<section class="sec band" id="press"><div class="wrap"><h2>press</h2>
+  <div class="press">
+    <a href="https://www.uab.edu/cas/news/students/from-pre-med-track-to-computer-science-rizwan-khan-carves-out-his-future-through-resilience"><span class="pt">From pre-med track to computer science: Rizwan Khan carves out his future through resilience</span><span class="pd">UAB CAS News · Dec 2025</span></a>
+    <a href="https://www.uab.edu/cas/news/students/nine-students-receive-2025-college-of-arts-and-sciences-deans-awards"><span class="pt">Nine students receive 2025 College of Arts and Sciences Dean's Awards</span><span class="pd">UAB CAS News · Apr 2025</span></a>
+  </div>
+</div></section>
+
+<section class="sec band" id="contact"><div class="wrap"><h2>contact</h2>
+  <div class="links"><a href="https://github.com/rakhan19">GitHub · rakhan19</a><a href="https://www.linkedin.com/in/rizwan-khan19">LinkedIn · rizwan-khan19</a></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Rizwan Khan · Birmingham, Alabama · The grid, the four searches and this page are plain JavaScript on a canvas.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- the story: checkpoints the search must visit in order ---------- */
+const CP=[
+ {yr:'2019',lab:'pre-med',title:'Pre-med at UAB',body:'Started at UAB as a neuroscience major on the pre-med track. My dad and brother were drawn to medicine, and the plan was to join them.',tags:['Neuroscience','pre-med']},
+ {yr:'2020',lab:'public health',title:'The pandemic',body:"Joined UAB's accelerated bachelor's-to-master's program in public health to understand what the pandemic was doing to people, planning to use it as a physician.",tags:['MPH','Epidemiology']},
+ {yr:'on campus',lab:'campus',title:'All in on campus',body:'Resident Assistant, a research lab, volunteering in the community I grew up in, and leadership roles that grew into UAB Ambassadors President and USGA Senator.',tags:['leadership','research']},
+ {yr:'the fork',lab:'rethink',title:'Rethinking the plan',body:'I started to doubt that my heart was in medicine. Talking it through with mentors, including Dr. Cristin Gavin in the neuroscience program, made it clear that my passion was technology.',tags:['the planned route ends here']},
+ {yr:'starting over',lab:'intro to CS',title:'Intro CS, as a senior',body:'Senior-level credits, sitting in intro classes with freshmen. Friends asked, “Are you sure you don\'t want to switch back into premed?” I brought problem solving from neuroscience and public health with me, and it paid off.',tags:['Computer Science']},
+ {yr:'May – Oct 2024',lab:'Ship OGRE',title:'Software Engineer Intern, Ship OGRE',body:'At a local startup, led AI-assisted pricing projected to add $1M in revenue: PyTorch models for truckload margin quotes, built on PostgreSQL data and Pandas feature engineering.',tags:['PyTorch','PostgreSQL','Pandas']},
+ {yr:'Aug 2024 – May 2025',lab:'TA · ACM',title:'Teaching Assistant and ACM Vice President',body:'TA for Object-Oriented Programming in Java under Dr. Mahmut Unan: labs, grading, office hours and exam reviews. Vice President of the ACM chapter at the same time.',tags:['Java','teaching']},
+ {yr:'Apr 2025',lab:"Dean's Award",title:"CAS Dean's Award",body:'Dean\'s Award for Outstanding Undergraduate Students, nominated by Dr. Amber Wagner and recognised across computer science, neuroscience and the accelerated public-health master\'s. From a recommendation letter: “always approaches his work with a positive attitude and strong sense of responsibility.”',tags:['award'],link:['https://www.uab.edu/cas/news/students/nine-students-receive-2025-college-of-arts-and-sciences-deans-awards','Read the announcement']},
+ {yr:'Summer 2025',lab:'Alabama Power',title:'Software Development Intern, Alabama Power',body:'ADMS process maintenance, data automation and validation, reliable code for grid operations, and weather-data APIs for a DERMS load forecaster.',tags:['Python','APIs','grid ops']},
+ {yr:'Dec 2025',lab:'3 degrees',title:'Three degrees in one December',body:'B.S. in Computer Science (minor in Economics, 4.0 GPA), B.S. in Neuroscience (minor in Chemistry), and an MPH in Epidemiology with a data-science capstone.',tags:['B.S. CS','B.S. Neuroscience','MPH'],link:['https://www.uab.edu/cas/news/students/from-pre-med-track-to-computer-science-rizwan-khan-carves-out-his-future-through-resilience','The CAS News feature']},
+ {yr:'Jan 2026',lab:'Software Developer',title:'Software Developer, Alabama Power',body:'Full-time on the software side of Alabama Power. Route found.',tags:['goal']}
+];
+const FORK=3;
+/* obstacles taken from the real story; each sits on the leg where it happened */
+const STORY=[
+ {leg:0,kind:'wall',at:.5,label:'the pandemic',short:'pandemic'},
+ {leg:2,kind:'rough',at:.5,label:'doubting the plan',short:'doubt'},
+ {leg:3,kind:'wall',at:.3,label:'“Are you sure you don\'t want to switch back?”',short:'“switch back?”'},
+ {leg:3,kind:'rough',at:.72,label:'starting over as a senior',short:'starting over'},
+ {leg:8,kind:'rough',at:.5,label:'three degrees at once',short:'3 degrees at once'}];
+const CAP=['2019: started at UAB on the pre-med track, planning to follow family into medicine.','2020: joined the accelerated public-health master\'s to understand the pandemic.','Resident Assistant, a research lab, UAB Ambassadors and USGA.','Started doubting medicine. Mentors helped me see my passion was technology.','Back to intro CS as a senior, next to freshmen.','Ship OGRE: AI pricing projected to add $1M in revenue.','Taught Java labs as a TA and served as ACM Vice President.','Won the CAS Dean\'s Award for Outstanding Undergraduate Students.','Alabama Power intern: grid data automation and forecasting APIs.','Three degrees in one December: CS, Neuroscience and an MPH.','Software Developer at Alabama Power. Route found.'];
+let SID=new Int8Array(0),hoverStory=-1;
+
+/* ---------- grid ---------- */
+const fig=$('#fig'),cv=$('#cv'),ctx=cv.getContext('2d');
+let T,S,G,portrait,cs,W,H,dpr,seed=7,cps=[],md=0,userWalls=new Set(),userOpen=new Set();
+const OPEN=0,WALL=1,ROUGH=2,COST=[1,0,4];
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const id=(t,s)=>t*S+s,tt=i=>Math.floor(i/S),ss=i=>i%S;
+
+const genMaze=()=>{const r=rng(seed);G=new Uint8Array(T*S);const n=CP.length;
+  cps=CP.map((_,i)=>{const t=Math.round(2+i*(T-5)/(n-1)),base=i%2?.72:.28,s=Math.max(1,Math.min(S-2,Math.round(S*base+(r()-.5)*S*.14)));return id(t,s)});
+  /* partial barriers between checkpoints force detours */
+  for(let i=0;i<n-1;i++){const ta=tt(cps[i]),tb=tt(cps[i+1]),t=Math.round((ta+tb)/2);if(r()<.18||STORY.some(f=>f.leg===i&&f.kind==='wall'))continue;const L=Math.round(S*(.5+r()*.3)),fromTop=r()<.5;
+    for(let k=0;k<L;k++){const s=fromTop?k:S-1-k;G[id(t,s)]=WALL}if(r()<.5){const t2=t+(r()<.5?-1:1),L2=Math.round(L*.5);for(let k=0;k<L2;k++){const s=fromTop?S-1-k:k;if(t2>0&&t2<T-1)G[id(t2,s)]=WALL}}}
+  /* scattered blocks */
+  const nb=Math.round(T*S/42);for(let b=0;b<nb;b++){const w=1+Math.floor(r()*3),h=1+Math.floor(r()*4),t0=Math.floor(r()*(T-w)),s0=Math.floor(r()*(S-h));const tall=r()<.5;
+    for(let a=0;a<(tall?w:h);a++)for(let c=0;c<(tall?h:w);c++){const t=t0+a,s=s0+c;if(t<T&&s<S)G[id(t,s)]=WALL}}
+  /* harder ground */
+  const nr=Math.round(T*S/170);for(let b=0;b<nr;b++){const ct=r()*T,cs0=r()*S,rad=1.6+r()*2.6;for(let t=Math.max(0,ct-rad|0);t<Math.min(T,ct+rad+1);t++)for(let s=Math.max(0,cs0-rad|0);s<Math.min(S,cs0+rad+1);s++){
+    if((t-ct)**2+(s-cs0)**2<rad*rad&&G[id(t,s)]===OPEN)G[id(t,s)]=ROUGH}}
+  /* the planned route: a marker off toward the bottom edge after the fork */
+  md=id(Math.round((tt(cps[FORK+1])+tt(cps[FORK+2]))/2),S-2);
+  const clear=c=>{const t0=tt(c),s0=ss(c);for(let t=t0-1;t<=t0+1;t++)for(let s=s0-1;s<=s0+1;s++)if(t>=0&&t<T&&s>=0&&s<S)G[id(t,s)]=OPEN};cps.forEach(clear);clear(md);
+  /* carve the story obstacles, then keep every checkpoint reachable */
+  SID=new Int8Array(T*S).fill(-1);
+  STORY.forEach((f,k)=>{const ta=tt(cps[f.leg]),tb=tt(cps[f.leg+1]);f.anchor=-1;if(tb-ta<2)return;const t=Math.max(ta+1,Math.min(tb-1,Math.round(ta+(tb-ta)*f.at)));
+    if(f.kind==='wall'){const g0=r()<.5?0:S-2;for(let s=0;s<S;s++){const c=id(t,s);if(s>=g0&&s<g0+2){G[c]=OPEN;continue}G[c]=WALL;SID[c]=k}f.anchor=id(t,g0===0?S-1:0)}
+    else{const w=portrait||tb-ta<5?1:2;for(let d=0;d<w;d++){const t2=t+d;if(t2<=ta||t2>=tb)continue;for(let s=0;s<S;s++){const c=id(t2,s);G[c]=ROUGH;SID[c]=k}}f.anchor=id(t,Math.round(S/2))}});
+  const cross=c=>{G[c]=G[c]===WALL?OPEN:G[c];for(const v of nbrs(c,[]))if(G[v]===WALL)G[v]=OPEN};cps.forEach(cross);cross(md);
+  /* every leg must be reachable before visitors start adding walls */
+  const ensure=(a,b)=>{if(bfsReach(a,b))return;let t=tt(a),s=ss(a);const tb=tt(b),sb=ss(b);while(t!==tb){t+=Math.sign(tb-t);G[id(t,s)]=OPEN}while(s!==sb){s+=Math.sign(sb-s);G[id(t,s)]=OPEN}};
+  for(let i=0;i<n-1;i++)ensure(cps[i],cps[i+1]);ensure(cps[FORK],md);
+  base0=G.slice();applyUser()};
+let base0;
+const applyUser=()=>{G=base0.slice();const prot=new Set([...cps,md]);userWalls.forEach(i=>{if(!prot.has(i)&&i<G.length)G[i]=WALL});userOpen.forEach(i=>{if(i<G.length&&base0[i]===WALL)G[i]=OPEN})};
+const nbrs=(i,out)=>{const t=tt(i),s=ss(i);out.length=0;if(t>0)out.push(i-S);if(t<T-1)out.push(i+S);if(s>0)out.push(i-1);if(s<S-1)out.push(i+1);return out};
+const bfsReach=(a,b)=>{const seen=new Uint8Array(T*S),q=[a],nb=[];seen[a]=1;for(let h=0;h<q.length;h++){const u=q[h];if(u===b)return true;for(const v of nbrs(u,nb))if(!seen[v]&&G[v]!==WALL){seen[v]=1;q.push(v)}}return false};
+
+/* ---------- search: one routine, four strategies ---------- */
+class Heap{constructor(){this.k=[];this.v=[]}get size(){return this.k.length}
+  push(key,val){const k=this.k,v=this.v;let i=k.length;k.push(key);v.push(val);while(i>0){const p=(i-1)>>1;if(k[p]<=key)break;k[i]=k[p];v[i]=v[p];i=p}k[i]=key;v[i]=val}
+  pop(){const k=this.k,v=this.v,top=v[0],lk=k.pop(),lv=v.pop(),n=k.length;if(n){let i=0;for(;;){let c=2*i+1;if(c>=n)break;if(c+1<n&&k[c+1]<k[c])c++;if(k[c]>=lk)break;k[i]=k[c];v[i]=v[c];i=c}k[i]=lk;v[i]=lv}return top}}
+const search=(alg,a,b)=>{const N=T*S,g=new Float64Array(N).fill(Infinity),par=new Int32Array(N).fill(-1),done=new Uint8Array(N),order=[],nb=[];
+  const tb=tt(b),sb=ss(b),h=i=>Math.abs(tt(i)-tb)+Math.abs(ss(i)-sb);g[a]=0;
+  if(alg==='bfs'){const q=[a];done[a]=1;for(let hd=0;hd<q.length;hd++){const u=q[hd];order.push(u);if(u===b)break;for(const v of nbrs(u,nb))if(!done[v]&&G[v]!==WALL){done[v]=1;par[v]=u;g[v]=g[u]+COST[G[v]];q.push(v)}}}
+  else{const H=new Heap();H.push(0,a);while(H.size){const u=H.pop();if(done[u])continue;done[u]=1;order.push(u);if(u===b)break;
+    for(const v of nbrs(u,nb)){if(G[v]===WALL||done[v])continue;const ng=g[u]+COST[G[v]];if(alg==='greedy'){if(par[v]<0&&v!==a){par[v]=u;g[v]=ng;H.push(h(v),v)}}
+      else if(ng<g[v]){g[v]=ng;par[v]=u;H.push(alg==='astar'?ng+h(v)*1.0001:ng,v)}}}}
+  if(par[b]<0&&a!==b)return{order,path:null,cost:Infinity};const path=[b];let c=b;while(c!==a){c=par[c];path.push(c)}path.reverse();let cost=0;for(let i=1;i<path.length;i++)cost+=COST[G[path[i]]];
+  return{order,path,cost}};
+const runAll=alg=>{const t0=performance.now(),legs=[];for(let i=0;i<cps.length-1;i++)legs.push(search(alg,cps[i],cps[i+1]));const ghost=search('astar',cps[FORK],md);
+  return{legs,ghost,ms:performance.now()-t0,explored:legs.reduce((a,l)=>a+l.order.length,0),cost:legs.reduce((a,l)=>a+l.cost,0),broken:legs.findIndex(l=>!l.path)}};
+
+/* ---------- layout and drawing ---------- */
+const base=document.createElement('canvas'),bctx=base.getContext('2d'),expl=document.createElement('canvas'),ectx=expl.getContext('2d');
+/* three chapters along the time axis, and a year ruler */
+const CH=[{name:'Medicine',tint:'rgba(150,154,162,.06)',col:'#a8a49c'},{name:'Public health',tint:'rgba(110,172,160,.07)',col:'#a8a49c'},{name:'Computer science',tint:'rgba(255,106,77,.05)',col:'#ff8a70'}];
+const YEARS={0:'2019',1:'2020',5:'2024',7:'2025',10:'2026'},CHR=24,RUL=30,SIDE=28;
+let ox=0,oy=0,MW=0,MH=0,bands=[];
+const XY=i=>{const t=tt(i),s=ss(i);return portrait?[ox+(s+.5)*cs,oy+(t+.5)*cs]:[ox+(t+.5)*cs,oy+(s+.5)*cs]};
+const RECT=i=>{const t=tt(i),s=ss(i);return portrait?[ox+s*cs,oy+t*cs]:[ox+t*cs,oy+s*cs]};
+const tPix=t=>portrait?oy+t*cs:ox+t*cs;
+const layout=(regen)=>{const fw=fig.clientWidth,p=fw<640;if(p!==portrait||regen||!G){if(p!==portrait){userWalls.clear();userOpen.clear()}portrait=p;if(p){T=30;S=14}else{T=58;S=26}genMaze()}
+  if(portrait){ox=SIDE;oy=8;cs=(fw-2*SIDE)/S;MW=S*cs;MH=T*cs;W=fw;H=oy+MH+8}else{ox=0;oy=CHR;cs=fw/T;MW=fw;MH=S*cs;W=fw;H=oy+MH+RUL}
+  const mid=(a,b)=>(tt(cps[a])+tt(cps[b])+1)/2;bands=[[0,mid(0,1)],[mid(0,1),mid(FORK,FORK+1)],[mid(FORK,FORK+1),T]];
+  dpr=Math.min(devicePixelRatio||1,2);
+  for(const c of [cv,base,expl]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}cv.style.height=H+'px';
+  $('#route').style.setProperty('--h',Math.max(360,H+38)+'px');drawBase()};
+const drawBase=()=>{const c=bctx;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0c0d0f';c.fillRect(0,0,W,H);const r=Math.max(.8,cs*.07);
+  bands.forEach(([a,b],k)=>{c.fillStyle=CH[k].tint;if(portrait)c.fillRect(0,tPix(a),W,(b-a)*cs);else c.fillRect(tPix(a),0,(b-a)*cs,H-RUL)});
+  for(let i=0;i<T*S;i++){const[x,y]=RECT(i),k=G[i];
+    if(k===WALL){c.fillStyle=userWalls.has(i)?'#6b4036':SID[i]>=0?'#3d3631':'#2a2c31';c.beginPath();c.roundRect(x+.6,y+.6,cs-1.2,cs-1.2,Math.min(3,cs*.18));c.fill()}
+    else if(k===ROUGH){const st=SID[i]>=0;c.fillStyle=st?'#1a1714':'#141518';c.fillRect(x,y,cs,cs);c.strokeStyle=st?'#5a4c3e':'#33363c';c.lineWidth=1;c.beginPath();c.moveTo(x+cs*.2,y+cs*.8);c.lineTo(x+cs*.8,y+cs*.2);c.stroke()}
+    else{c.fillStyle='#1c1e22';c.beginPath();c.arc(x+cs/2,y+cs/2,r,0,7);c.fill()}}
+  /* chapter dividers and names */
+  c.strokeStyle='rgba(232,228,220,.14)';c.lineWidth=1;c.setLineDash([4,4]);bands.slice(1).forEach(([a])=>{const v=Math.round(tPix(a))+.5;c.beginPath();if(portrait){c.moveTo(0,v);c.lineTo(W,v)}else{c.moveTo(v,0);c.lineTo(v,H-RUL)}c.stroke()});c.setLineDash([]);
+  c.font='500 12.5px "Geist Mono", ui-monospace, monospace';c.textBaseline='middle';
+  bands.forEach(([a,b],k)=>{c.fillStyle=CH[k].col;
+    if(portrait){const y0=tPix(a)+6,y1=tPix(b)-6;c.strokeStyle=k===2?'rgba(255,106,77,.5)':'rgba(168,164,156,.4)';c.beginPath();c.moveTo(SIDE-5.5,y0);c.lineTo(SIDE-5.5,y1);c.stroke();c.save();c.translate(11,(y0+y1)/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText(CH[k].name,0,1);c.restore()}
+    else c.fillText(CH[k].name,tPix(a)+10,CHR/2+1)});
+  /* the year ruler */
+  c.font='400 12px "Geist Mono", ui-monospace, monospace';c.strokeStyle='#3a3d43';c.fillStyle='#8b8f97';c.textAlign='center';
+  if(portrait){const x=ox+MW+5;c.beginPath();c.moveTo(x+.5,oy);c.lineTo(x+.5,oy+MH);c.stroke();
+    Object.entries(YEARS).forEach(([i,y])=>{const v=XY(cps[+i])[1];c.beginPath();c.moveTo(x-3,v);c.lineTo(x+4,v);c.stroke();c.save();c.translate(x+13,v);c.rotate(Math.PI/2);c.fillText(y,0,1);c.restore()})}
+  else{const y=H-RUL+8;c.beginPath();c.moveTo(0,y+.5);c.lineTo(W-8,y+.5);c.stroke();c.beginPath();c.moveTo(W-8,y-3.5);c.lineTo(W-2,y+.5);c.lineTo(W-8,y+4.5);c.stroke();
+    Object.entries(YEARS).forEach(([i,yr])=>{const x=XY(cps[+i])[0];c.beginPath();c.moveTo(x+.5,y-4);c.lineTo(x+.5,y+4);c.stroke();c.fillText(yr,Math.min(W-40,Math.max(18,x)),y+14)})}
+  c.textAlign='left'};
+const clearExpl=()=>{ectx.setTransform(1,0,0,1,0,0);ectx.clearRect(0,0,expl.width,expl.height);ectx.setTransform(dpr,0,0,dpr,0,0)};
+const paintExpl=(i,a)=>{const[x,y]=RECT(i);ectx.fillStyle=`rgba(95,130,173,${a})`;ectx.fillRect(x+.5,y+.5,cs-1,cs-1)};
+
+let alg='astar',speed=1,R=null,A=null,active=0,hover=-1,lastStats=null;
+const pathPts=(p,n)=>{const out=[];for(let k=0;k<Math.min(n,p.length);k++)out.push(XY(p[k]));return out};
+const stroke=(pts,w,col,dash)=>{if(pts.length<2)return;ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineJoin='round';ctx.lineCap='round';if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1))ctx.lineTo(...p);ctx.stroke();ctx.restore()};
+let placed=[];
+const label=(i,text,strong,dim,col)=>{const[x,y]=XY(i),s=ss(i);ctx.font=`${strong?500:400} ${portrait?12:12.5}px "Geist Mono", ui-monospace, monospace`;const w=ctx.measureText(text).width+12,h=20,g=cs*.9;
+  const right=[x+g,y-h/2],left=[x-g-w,y-h/2],below=[x-w/2,y+g],above=[x-w/2,y-g-h];
+  const cands=portrait?(s<S/2?[right,left,below,above]:[left,right,below,above]):(s<S/2?[below,above,right,left]:[above,below,right,left]);
+  let lx,ly,best=1e9;for(const[cx,cy]of cands){const ax=Math.max(ox+3,Math.min(ox+MW-w-3,cx)),ay=Math.max(oy+3,Math.min(oy+MH-h-3,cy));let ov=0;
+    for(const p of placed){const ox=Math.min(ax+w,p[0]+p[2])-Math.max(ax,p[0]),oy=Math.min(ay+h,p[1]+p[3])-Math.max(ay,p[1]);if(ox>0&&oy>0)ov+=ox*oy}
+    if(ov<best){best=ov;lx=ax;ly=ay}if(!ov)break}
+  placed.push([lx,ly,w,h]);ctx.fillStyle='rgba(12,13,15,.88)';ctx.beginPath();ctx.roundRect(lx,ly,w,h,5);ctx.fill();
+  ctx.fillStyle=col||(dim?'#6a6e76':strong?'#e8e4dc':'#a8a49c');ctx.textBaseline='middle';ctx.fillText(text,lx+6,ly+h/2+.5)};
+const draw=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(base,0,0,W,H);ctx.drawImage(expl,0,0,W,H);if(!R)return;
+  const lw=Math.max(2.5,cs*.3),st=A||{leg:R.legs.length,k:0,phase:'done'};
+  /* live frontier */
+  if(A&&A.phase==='explore'){const o=R.legs[A.leg].order;for(let k=Math.max(0,A.k-26);k<A.k;k++){const[x,y]=RECT(o[k]);ctx.fillStyle=`rgba(150,185,225,${.15+.55*(k-A.k+26)/26})`;ctx.fillRect(x+.5,y+.5,cs-1,cs-1)}}
+  /* the planned route, once the search has reached the fork */
+  if(active>=FORK&&R.ghost.path){const n=A&&A.phase==='ghost'?Math.min(A.k,R.ghost.path.length):R.ghost.path.length;
+    stroke(pathPts(R.ghost.path,n),Math.max(1.5,cs*.12),'rgba(139,143,151,.75)',[cs*.35,cs*.35])}
+  /* the route */
+  if(WK)drawWalk(lw);else for(let l=0;l<R.legs.length;l++){const p=R.legs[l].path;if(l>st.leg)break;if(!p){if(l<st.leg||st.phase==='done'){const[a,b]=[XY(cps[l]),XY(cps[l+1])];stroke([a,b],Math.max(1.5,cs*.1),'rgba(255,106,77,.55)',[3,5])}continue}
+    const n=l<st.leg?p.length:st.phase==='path'?st.k:st.phase==='explore'?0:p.length;stroke(pathPts(p,n),lw,'#ff6a4d')}
+  /* markers */
+  placed=[];const mdReached=active>=FORK;const[mx,my]=XY(md);ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle=mdReached?'#8b8f97':'#4a4d54';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(mx,my,cs*.5,0,7);ctx.stroke();ctx.restore();
+  cps.forEach((c,i)=>{const[x,y]=XY(c),done=i<=active,on=i===active||i===hover,rad=Math.max(8.5,cs*.5);
+    if(on){ctx.fillStyle='rgba(255,106,77,.18)';ctx.beginPath();ctx.arc(x,y,rad*1.9,0,7);ctx.fill()}
+    ctx.fillStyle=done?'#ff6a4d':'#0c0d0f';ctx.strokeStyle=done?'#ff6a4d':'#8b8f97';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,y,rad,0,7);ctx.fill();ctx.stroke();
+    if(i===cps.length-1){ctx.strokeStyle=done?'#ff6a4d':'#8b8f97';ctx.beginPath();ctx.arc(x,y,rad*1.55,0,7);ctx.stroke()}
+    ctx.font=`600 ${rad>10?11:10}px "Geist Mono", ui-monospace, monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=done?'#160805':'#8b8f97';ctx.fillText(String(i+1),x,y+.5);ctx.textAlign='left';
+    label(c,CP[i].lab,on||i===cps.length-1,!done&&!on)});
+  label(md,'medical school · planned',false,!mdReached);
+  /* story obstacles: outlined on hover, labelled always */
+  if(hoverStory>=0){ctx.strokeStyle='rgba(226,200,138,.75)';ctx.lineWidth=1.2;for(let c=0;c<SID.length;c++)if(SID[c]===hoverStory&&G[c]!==OPEN){const[x,y]=RECT(c);ctx.strokeRect(x+1,y+1,cs-2,cs-2)}}
+  STORY.forEach((f,k)=>{if(f.anchor>=0)label(f.anchor,portrait?f.short:f.label,k===hoverStory,false,k===hoverStory?'#f0dcae':'#b39c80')});
+  if(WK)drawTraveler()};
+
+/* ---------- captions: one line of story beside each checkpoint as the search reaches it ---------- */
+const capEl=$('#cap');let capT;
+const showCap=i=>{clearTimeout(capT);capEl.innerHTML=`<b>${i+1} · ${esc(CP[i].yr)}</b>${esc(CAP[i])}`;capEl.hidden=false;capEl.classList.remove('show');
+  const[x,y]=XY(cps[i]),w=capEl.offsetWidth,h=capEl.offsetHeight,g=Math.max(14,cs*1.3);let left=x-w/2,top=y>H/2?y-g-h:y+g;
+  if(portrait){left=ss(cps[i])<S/2?x+g:x-g-w;top=y-h/2}
+  capEl.style.left=Math.max(6,Math.min(W-w-6,left))+'px';capEl.style.top=Math.max(6,Math.min(H-h-6,top))+'px';requestAnimationFrame(()=>capEl.classList.add('show'))};
+const hideCap=()=>{clearTimeout(capT);capEl.classList.remove('show');capEl.hidden=true};
+const hideCapSoon=()=>{clearTimeout(capT);if(capEl.hidden)return;capT=setTimeout(()=>{capEl.classList.remove('show');capT=setTimeout(()=>{capEl.hidden=true},400)},2600)};
+/* ---------- animation ---------- */
+const STEP={1:5,4:60};
+const setActive=i=>{active=i;$$('#route li').forEach((li,k)=>{li.classList.toggle('on',k===i);li.classList.toggle('done',k<=i)});
+  const li=$$('#route li')[i],ol=$('#route');if(li&&getComputedStyle(ol).overflowY==='auto'){const top=li.offsetTop-ol.offsetTop-8;ol.scrollTo({top,behavior:RM?'auto':'smooth'})}};
+const status=()=>{const r=R;if(!r)return;if(WK&&!A){walkStatus();return}const name={astar:'A*',dijkstra:'Dijkstra',greedy:'Greedy',bfs:'BFS'}[alg];let ex=r.explored;
+  if(A){ex=0;for(let l=0;l<A.leg;l++)ex+=r.legs[l].order.length;if(A.phase==='explore')ex+=A.k;else if(A.leg<r.legs.length)ex+=r.legs[A.leg].order.length}
+  $('#status').innerHTML=r.broken>=0&&!A?`<span class="bad">no route past “${esc(CP[r.broken].lab)}”</span> · remove a wall`:`${name} · <b>${ex.toLocaleString()}</b> cells explored · cost <b>${isFinite(r.cost)?r.cost:'—'}</b> · ${r.ms.toFixed(1)} ms`};
+const fillExplored=()=>{clearExpl();R.legs.forEach(l=>l.order.forEach(i=>paintExpl(i,.34)))};
+const finish=()=>{A=null;hideCapSoon();fillExplored();setActive(R.broken>=0?R.broken:cps.length-1);status();draw();if(walkNext&&!RM){walkNext=false;startWalk();draw()}};
+const start=animate=>{WK=null;hideCap();walkNext=!!animate;$('#hint').textContent='drag to draw walls';R=runAll(alg);compare();clearExpl();if(!animate||RM){walkNext=false;finish();return}A={leg:0,phase:'explore',k:0,wait:0};setActive(0);showCap(0);status()};
+/* time-based, so the speed is the same on 60 Hz and 120 Hz screens */
+const RATES={1:{explore:30,path:16,ghost:14,pause:900},4:{explore:700,path:140,ghost:120,pause:130}};
+let lastTick=0;
+const tick=now=>{requestAnimationFrame(tick);const dt=lastTick?Math.min(.05,(now-lastTick)/1000):0;lastTick=now;raceTick(dt);walkTick(now);if(!A)return;const rt=RATES[speed];
+  const adv=r=>{A.acc=(A.acc||0)+dt*r;const n=Math.floor(A.acc);A.acc-=n;return n};
+  if(A.phase==='explore'){const o=R.legs[A.leg].order,e=Math.min(o.length,A.k+adv(rt.explore));for(let k=A.k;k<e;k++)paintExpl(o[k],.34);A.k=e;if(e>=o.length){A.phase=R.legs[A.leg].path?'path':'pause';A.k=0;A.acc=0;if(!R.legs[A.leg].path)A.wait=now}}
+  else if(A.phase==='path'){A.k+=adv(rt.path);if(A.k>=R.legs[A.leg].path.length){A.phase='pause';A.acc=0;A.wait=now+rt.pause;setActive(A.leg+1);showCap(A.leg+1);if(A.leg+1===FORK&&R.ghost.path){A.phase='ghost';A.k=0}}}
+  else if(A.phase==='ghost'){A.k+=adv(rt.ghost);if(A.k>=R.ghost.path.length){A.phase='pause';A.acc=0;A.wait=now+rt.pause}}
+  else if(A.phase==='pause'){if(!R.legs[A.leg].path){finish();return}if(now>=A.wait){A.leg++;A.k=0;A.acc=0;A.phase='explore';if(A.leg>=R.legs.length){finish();return}}}
+  status();draw()};
+
+/* ---------- D* Lite: the planner repairs its route when the world changes, instead of starting over ---------- */
+class DStar{
+  constructor(s,goal){const N=T*S;this.g=new Float64Array(N).fill(Infinity);this.rhs=new Float64Array(N).fill(Infinity);this.k1=new Float64Array(N);this.k2=new Float64Array(N);this.inU=new Uint8Array(N);
+    this.H=new Heap();this.km=0;this.s=s;this.last=s;this.goal=goal;this.work=0;this.touched=[];this.rhs[goal]=0;this.push(goal);this.compute()}
+  h(a,b){return Math.abs(tt(a)-tt(b))+Math.abs(ss(a)-ss(b))}
+  c(u,v){return G[u]===WALL||G[v]===WALL?Infinity:COST[G[v]]}
+  key(u){const m=Math.min(this.g[u],this.rhs[u]);return m+this.h(this.s,u)+this.km+m/1e5}
+  push(u){this.k1[u]=this.key(u);this.inU[u]=1;this.H.push(this.k1[u],u)}
+  update(u){if(u!==this.goal){let m=Infinity;if(G[u]!==WALL)for(const v of nbrs(u,[])){const x=this.c(u,v)+this.g[v];if(x<m)m=x}this.rhs[u]=m}this.inU[u]=0;if(this.g[u]!==this.rhs[u])this.push(u)}
+  top(){const H=this.H;while(H.size){const u=H.v[0];if(this.inU[u]&&H.k[0]===this.k1[u])return u;H.pop()}return -1}
+  compute(){let guard=0;for(;;){const u=this.top();if(u<0)break;const kt=this.k1[u];if(!(kt<this.key(this.s)||this.rhs[this.s]!==this.g[this.s]))break;if(++guard>400000)break;
+    this.work++;this.touched.push(u);const kn=this.key(u);this.H.pop();this.inU[u]=0;
+    if(kt<kn)this.push(u);
+    else if(this.g[u]>this.rhs[u]){this.g[u]=this.rhs[u];for(const p of nbrs(u,[]))this.update(p)}
+    else{this.g[u]=Infinity;this.update(u);for(const p of nbrs(u,[]))this.update(p)}}}
+  next(p){let best=-1,m=Infinity;for(const v of nbrs(p,[])){const x=this.c(p,v)+this.g[v];if(x<m){m=x;best=v}}return isFinite(m)?best:-1}
+  moveTo(p){this.s=p}
+  changed(cells){this.km+=this.h(this.last,this.s);this.last=this.s;this.touched=[];const w0=this.work;
+    for(const x of cells){this.update(x);for(const n of nbrs(x,[]))this.update(n)}this.compute();return this.work-w0}
+  path(){const out=[this.s];let p=this.s,guard=T*S;while(p!==this.goal&&guard--){p=this.next(p);if(p<0)return null;out.push(p)}return out}
+}
+
+/* ---------- the walk: after the search, a traveller follows the route and replans live ---------- */
+let WK=null,walkNext=false;
+const RATE={1:8,4:30};
+const startWalk=()=>{if(R.broken>=0)return;const pl=new DStar(cps[0],cps[1]);WK={leg:0,pos:cps[0],prev:cps[0],acc:0,pl,trail:[cps[0]],ahead:pl.path(),flash:[],repairs:0,work:0,fresh:0,blocked:false,msg:''};
+  $('#hint').hidden=false;$('#hint').textContent='draw a wall in front of the dot';setActive(0);status()};
+const walkTick=now=>{if(!WK||A)return;const dt=Math.min(.05,(now-(WK.t||now))/1000);WK.t=now;
+  WK.flash=WK.flash.filter(f=>now-f.t<900);
+  if(WK.blocked||WK.done){if(WK.flash.length)draw();return}
+  WK.acc+=dt*RATE[speed];
+  while(WK.acc>=1){WK.acc-=1;const nx=WK.pl.next(WK.pos);if(nx<0){WK.blocked=true;WK.acc=0;status();break}
+    WK.prev=WK.pos;WK.pos=nx;WK.pl.moveTo(nx);WK.trail.push(nx);
+    if(nx===cps[WK.leg+1]){WK.leg++;setActive(WK.leg);if(WK.leg>=cps.length-1){WK.done=true;WK.acc=0;$('#hint').hidden=true;status();break}WK.pl=new DStar(nx,cps[WK.leg+1])}
+    WK.ahead=WK.pl.path()}
+  if(!WK.done&&!WK.blocked)status();draw()};
+const walkRepair=cells=>{drawBase();const pos=WK.pos,goal=cps[WK.leg+1];
+  const fresh=search('astar',pos,goal).order.length,w=WK.pl.changed(cells);const now=performance.now();
+  WK.pl.touched.forEach(u=>WK.flash.push({u,t:now}));WK.work+=w;WK.sw=(WK.sw||0)+w;WK.lastFresh=fresh;WK.inStroke=true;
+  WK.ahead=WK.pl.path();WK.blocked=!WK.ahead;WK.msg=WK.blocked?'':`replanned with <b>${WK.sw}</b> updates · a fresh A* would expand <b>${fresh}</b>`;
+  R=runAll(alg);fillExplored();status();draw();compareSoon()};
+const walkStatus=()=>{const W=WK;let s;
+  if(W.blocked)s=`<span class="bad">blocked before “${esc(CP[W.leg+1].lab)}”</span> · remove a wall and it carries on`;
+  else if(W.done)s=`walked <b>${W.trail.length-1}</b> cells · replanned <b>${W.repairs}</b>×${W.repairs?` · ${W.work} D* Lite updates vs ${W.fresh} for fresh searches`:''}`;
+  else s=W.msg||`walking to <b>${esc(CP[W.leg+1].lab)}</b> · D* Lite replans if you block it`;
+  $('#status').innerHTML=s};
+const drawWalk=lw=>{const W=WK;
+  W.flash.forEach(f=>{const[x,y]=RECT(f.u),a=1-(performance.now()-f.t)/900;ctx.fillStyle=`rgba(111,211,193,${.55*a})`;ctx.fillRect(x+.5,y+.5,cs-1,cs-1)});
+  for(let l=W.leg+1;l<R.legs.length;l++){const p=R.legs[l].path;if(p)stroke(pathPts(p,p.length),lw,'rgba(255,106,77,.38)')}
+  if(W.ahead&&!W.done)stroke(W.ahead.map(XY),lw,'rgba(255,106,77,.5)',[cs*.5,cs*.35]);
+  const pts=W.trail.slice(0,-1).map(XY);pts.push(dotXY());stroke(pts,lw,'#ff6a4d')};
+const dotXY=()=>{const W=WK,a=XY(W.prev),b=XY(W.pos),f=W.done||W.blocked?1:Math.min(1,W.acc);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]};
+const drawTraveler=()=>{if(WK.done)return;const[x,y]=dotXY(),r=Math.max(4.5,cs*.34);ctx.fillStyle='rgba(232,228,220,.22)';ctx.beginPath();ctx.arc(x,y,r*2.2,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+
+/* ---------- the race: four searches, equal work per frame ---------- */
+const NAMES={astar:'A*',dijkstra:'Dijkstra',greedy:'Greedy',bfs:'BFS'},RCOL={astar:'95,130,173',dijkstra:'143,122,214',greedy:'79,179,161',bfs:'201,163,90'};
+let RS=null,RES={},racing=false;
+$('#rgrid').innerHTML=Object.keys(NAMES).map(k=>`<button type="button" class="rp" data-a2="${k}" aria-label="Show ${NAMES[k]} on the main map"><span class="rh"><span class="rn"><i style="background:rgb(${RCOL[k]})"></i>${NAMES[k]}</span><span class="rk" id="rk-${k}"></span></span><canvas id="rc-${k}"></canvas><span class="rf" id="rf-${k}"></span></button>`).join('');
+const mini={};Object.keys(NAMES).forEach(k=>{const c=$('#rc-'+k);mini[k]={c,ctx:c.getContext('2d'),base:document.createElement('canvas'),ex:document.createElement('canvas')}});
+const miniLayout=()=>{Object.values(mini).forEach(m=>{const w=m.c.clientWidth||m.c.parentElement.clientWidth-20,c=w/(portrait?S:T),h=(portrait?T:S)*c;m.w=w;m.h=h;m.cs=c;
+  for(const cv2 of [m.c,m.base,m.ex]){cv2.width=Math.round(w*dpr);cv2.height=Math.round(h*dpr)}m.c.style.height=h+'px';
+  const b=m.base.getContext('2d');b.setTransform(dpr,0,0,dpr,0,0);b.fillStyle='#0c0d0f';b.fillRect(0,0,w,h);
+  for(let i=0;i<T*S;i++){if(G[i]===OPEN)continue;const t=tt(i),s=ss(i),x=(portrait?s:t)*c,y=(portrait?t:s)*c;b.fillStyle=G[i]===WALL?(userWalls.has(i)?'#6b4036':'#2a2c31'):'#17181b';b.fillRect(x+.3,y+.3,c-.6,c-.6)}})};
+const mxy=(m,i)=>{const t=tt(i),s=ss(i);return portrait?[(s+.5)*m.cs,(t+.5)*m.cs]:[(t+.5)*m.cs,(s+.5)*m.cs]};
+const miniDraw=(k,upto)=>{const m=mini[k],r=RES[k],x=m.ctx;x.setTransform(dpr,0,0,dpr,0,0);x.drawImage(m.base,0,0,m.w,m.h);x.drawImage(m.ex,0,0,m.w,m.h);
+  let acc=0;x.strokeStyle='#ff6a4d';x.lineWidth=Math.max(1.6,m.cs*.32);x.lineJoin=x.lineCap='round';
+  r.legs.forEach(l=>{acc+=l.order.length;if(acc>upto||!l.path)return;x.beginPath();l.path.forEach((p,j)=>{const[a,b]=mxy(m,p);j?x.lineTo(a,b):x.moveTo(a,b)});x.stroke()});
+  cps.forEach(c=>{const[a,b]=mxy(m,c);x.fillStyle='#e8e4dc';x.beginPath();x.arc(a,b,Math.max(1.8,m.cs*.38),0,7);x.fill()})};
+const miniPaint=(k,from,to)=>{const m=mini[k],e=m.ex.getContext('2d');e.setTransform(dpr,0,0,dpr,0,0);e.fillStyle=`rgba(${RCOL[k]},.5)`;let n=0;
+  for(const l of RES[k].legs)for(const i of l.order){if(n>=from&&n<to){const t=tt(i),s=ss(i);e.fillRect((portrait?s:t)*m.cs,(portrait?t:s)*m.cs,m.cs,m.cs)}n++;if(n>=to)return}};
+const raceText=(k,running)=>{const r=RES[k],best=Math.min(...Object.values(RES).map(v=>v.cost)),pct=Math.round((r.cost/best-1)*100);
+  $('#rf-'+k).innerHTML=running?`<b>${Math.min(RS.k,r.explored).toLocaleString()}</b> cells explored`:`<b>${r.explored.toLocaleString()}</b> cells · cost ${isFinite(r.cost)?r.cost:'blocked'} · ${r.cost===best?'<span class="ok">cheapest route</span>':isFinite(r.cost)?`<span class="worse">${pct}% costlier</span>`:''}`};
+const compare=()=>{if(racing)return;Object.keys(NAMES).forEach(k=>RES[k]=k===alg&&R?R:runAll(k));miniLayout();
+  Object.keys(NAMES).forEach(k=>{const m=mini[k];m.ex.getContext('2d').clearRect(0,0,m.ex.width,m.ex.height);miniPaint(k,0,RES[k].explored);miniDraw(k,Infinity);raceText(k,false);
+    $('#rk-'+k).textContent='';$$('.rp').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a2===alg)))});
+  const order=Object.keys(NAMES).filter(k=>isFinite(RES[k].cost)).sort((a,b)=>RES[a].explored-RES[b].explored);order.forEach((k,i)=>$('#rk-'+k).innerHTML=['1st','2nd','3rd','4th'][i]+'<span class="rkx"> to finish</span>')};
+const startRace=()=>{Object.keys(NAMES).forEach(k=>RES[k]=runAll(k));racing=true;miniLayout();const max=Math.max(...Object.values(RES).map(r=>r.explored));
+  RS={k:0,rate:RM?1e9:max/(speed===1?7:1.8),fin:[]};Object.keys(NAMES).forEach(k=>{const m=mini[k];m.ex.getContext('2d').clearRect(0,0,m.ex.width,m.ex.height);$('#rk-'+k).textContent='';raceText(k,true);miniDraw(k,0)});
+  $('#race').textContent='Racing…'};
+const raceTick=dt=>{if(!racing)return;const k0=RS.k;RS.k=Math.min(RS.k+RS.rate*dt,1e9);
+  Object.keys(NAMES).forEach(k=>{const r=RES[k],to=Math.min(Math.floor(RS.k),r.explored);miniPaint(k,Math.floor(k0),to);miniDraw(k,to);raceText(k,to<r.explored);
+    if(to>=r.explored&&!RS.fin.includes(k)){RS.fin.push(k);$('#rk-'+k).innerHTML=['1st','2nd','3rd','4th'][RS.fin.length-1]+'<span class="rkx"> to finish</span>';raceText(k,false)}});
+  if(RS.fin.length===4){racing=false;$('#race').textContent='Race again'}};
+$('#race').addEventListener('click',startRace);
+let raced=false;const rio=new IntersectionObserver(es=>{if(!raced&&es[0].isIntersecting){raced=true;if(!RM)setTimeout(startRace,300)}},{threshold:.4});rio.observe($('#rgrid'));
+
+/* ---------- route list ---------- */
+$('#route').innerHTML=CP.map((c,i)=>`<li><button type="button" data-cp="${i}"><span class="yr">${esc(c.yr)}</span><h3>${esc(c.title)}</h3><p>${esc(c.body)}${c.link?` <a href="${c.link[0]}">${esc(c.link[1])}</a>`:''}</p><span class="tags">${c.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</span></button></li>`).join('');
+$('#route').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('[data-cp]');if(!b)return;const i=+b.dataset.cp;
+  $$('#route li').forEach((li,k)=>li.classList.toggle('on',k===i));hover=i;draw()});
+
+/* ---------- drawing walls ---------- */
+let painting=null,lastCell=-1;
+const cellAt=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const a=Math.floor((x-ox)/cs),b=Math.floor((y-oy)/cs);const t=portrait?b:a,s=portrait?a:b;return t>=0&&t<T&&s>=0&&s<S?id(t,s):-1};
+const prot=i=>cps.includes(i)||i===md||(WK&&!WK.done&&i===WK.pos);
+const setCell=(i,wall)=>{if(i<0||prot(i))return false;if(wall){if(G[i]===WALL)return false;userOpen.delete(i);if(base0[i]!==WALL)userWalls.add(i);else userOpen.delete(i)}else{if(G[i]!==WALL)return false;userWalls.delete(i);if(base0[i]===WALL)userOpen.add(i)}applyUser();return true};
+const reroute=cells=>{hideCap();if(WK&&!WK.done&&cells){walkRepair(cells);return}WK=null;drawBase();R=runAll(alg);A=null;fillExplored();setActive(R.broken>=0?R.broken:cps.length-1);status();draw();compareSoon()};
+let cT;const compareSoon=()=>{clearTimeout(cT);cT=setTimeout(compare,120)};
+fig.addEventListener('pointerdown',e=>{const i=cellAt(e);if(i<0||prot(i))return;painting=G[i]!==WALL;lastCell=i;fig.setPointerCapture(e.pointerId);if(!WK)$('#hint').hidden=true;if(setCell(i,painting))reroute([i])});
+fig.addEventListener('pointermove',e=>{const i=cellAt(e);if(painting===null){const h=cps.indexOf(i),hs=i>=0?SID[i]:-1;if(h!==hover||hs!==hoverStory){hover=h;hoverStory=hs;if(!A)draw()}return}if(i===lastCell)return;lastCell=i;if(setCell(i,painting))reroute([i])});
+const endPaint=()=>{painting=null;lastCell=-1;if(WK&&WK.inStroke){WK.repairs++;WK.fresh+=WK.lastFresh;WK.inStroke=false;WK.sw=0}};fig.addEventListener('pointerup',endPaint);fig.addEventListener('pointercancel',endPaint);
+fig.addEventListener('pointerleave',()=>{if(painting===null&&(hover>=0||hoverStory>=0)){hover=-1;hoverStory=-1;if(!A)draw()}});
+
+/* ---------- controls ---------- */
+const press=(sel,attr,val)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===val)));
+$$('[data-a]').forEach(b=>b.addEventListener('click',()=>{alg=b.dataset.a;press('[data-a]','a',alg);start(true)}));
+$('#rgrid').addEventListener('click',e=>{const b=e.target.closest('[data-a2]');if(!b)return;alg=b.dataset.a2;press('[data-a]','a',alg);start(true);fig.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})});
+$$('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;press('[data-sp]','sp',String(speed))}));
+$('#play').addEventListener('click',()=>start(true));
+$('#clear').addEventListener('click',()=>{WK=null;userWalls.clear();userOpen.clear();applyUser();reroute()});
+$('#maze').addEventListener('click',()=>{seed=(seed*48271+11)%2147483647;userWalls.clear();userOpen.clear();layout(true);start(true)});
+press('[data-a]','a',alg);press('[data-sp]','sp','1');
+
+/* ---------- boot ---------- */
+layout(true);start(false);draw();
+let started=false;const io=new IntersectionObserver(es=>{if(!started&&es[0].isIntersecting){started=true;if(!RM)setTimeout(()=>start(true),350)}},{threshold:.35});io.observe(fig);
+let rw=fig.clientWidth;const ro=new ResizeObserver(()=>{if(Math.abs(fig.clientWidth-rw)<2)return;rw=fig.clientWidth;const wasP=portrait;layout(false);if(portrait!==wasP){userWalls.clear();userOpen.clear()}WK=null;R=runAll(alg);A=null;fillExplored();status();draw();compare()});ro.observe(fig);
+document.fonts&&document.fonts.ready.then(()=>{if(!A)draw()});
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
